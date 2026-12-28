@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>Request Forge — VuGen Script Builder</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7f4;
+      --panel: #ffffff;
+      --panel-raised: #f1f5f2;
+      --line: #dce5df;
+      --text: #20342c;
+      --muted: #718177;
+      --accent: #19775f;
+      --accent-dark: #e4f2eb;
+      --blue: #356e8d;
+      --danger: #b94b4b;
+      font-family: Inter, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 7% 0%, #e8f3ec 0, transparent 36%),
+        radial-gradient(ellipse at 96% 15%, #edf1f8 0, transparent 34%),
+        var(--bg);
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell { max-width: 1540px; margin: auto; padding: 26px 34px 42px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; color: #fff; background: var(--accent); box-shadow: 0 5px 13px #19775f2b; font-size: 19px; font-weight: 850; }
+    .brand-title { font-size: 15px; font-weight: 750; letter-spacing: .01em; }
+    .brand-subtitle { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .local-note { display: flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid #dfe9e2; border-radius: 999px; color: var(--muted); background: #ffffffa8; font-size: 11px; }
+    .local-note i { width: 7px; height: 7px; border-radius: 50%; background: #39a47c; box-shadow: 0 0 0 3px #39a47c1c; }
+    .hero { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin: 45px 0 25px; }
+    .eyebrow { color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    h1 { margin: 8px 0 0; font-size: clamp(30px, 3.4vw, 43px); line-height: 1.1; letter-spacing: -.045em; }
+    .hero p { max-width: 640px; margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .hero-actions { display: flex; flex: 0 0 auto; gap: 8px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid #d5e0d9; border-radius: 8px; color: var(--text); background: #fff; box-shadow: 0 1px 2px #17291d08; font-size: 12px; font-weight: 700; transition: background .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease; }
+    .button:hover { border-color: #b9cec1; background: #f8fbf8; box-shadow: 0 3px 9px #17291d0c; transform: translateY(-1px); }
+    .button.primary { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 4px 11px #19775f24; }
+    .button.primary:hover { border-color: #135f4c; background: #135f4c; box-shadow: 0 5px 14px #19775f2b; }
+    .button.subtle { background: transparent; }
+    .button.danger { color: var(--danger); }
+    .button:disabled { cursor: not-allowed; opacity: .45; }
+    .workspace { display: grid; grid-template-columns: minmax(330px, .92fr) minmax(0, 1.3fr); min-height: 620px; border: 1px solid #dbe5de; border-radius: 13px; overflow: hidden; background: var(--panel); box-shadow: 0 16px 48px #24372d0c, 0 2px 6px #24372d08; }
+    .builder { min-width: 0; border-right: 1px solid var(--line); }
+    .pane-head { display: flex; align-items: center; justify-content: space-between; min-height: 51px; padding: 0 17px; border-bottom: 1px solid var(--line); background: #fcfdfc; }
+    .pane-head strong { font-size: 11px; letter-spacing: .08em; }
+    .pane-head span { padding: 4px 8px; border-radius: 999px; color: #61766a; background: #eef4ef; font-size: 10px; }
+    .requests { display: flex; flex-direction: column; gap: 12px; padding: 15px; }
+    .request-card { border: 1px solid #dce7df; border-radius: 9px; background: #fbfdfb; box-shadow: 0 2px 5px #1e382308; }
+    .request-head { display: flex; align-items: center; gap: 9px; min-height: 43px; padding: 0 11px; border-bottom: 1px solid #e8eee9; }
+    .request-number { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; color: var(--accent); background: var(--accent-dark); font-size: 10px; font-weight: 800; }
+    .request-label { flex: 1; overflow: hidden; color: #65756b; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .icon-button { display: grid; place-items: center; width: 29px; height: 29px; border: 0; border-radius: 7px; color: #87958c; background: transparent; font-size: 17px; }
+    .icon-button:hover { color: var(--danger); background: #fff0ef; }
+    .request-fields { display: grid; gap: 14px; padding: 14px 13px 15px; }
+    .field { min-width: 0; }
+    .field label, .section-label { display: block; margin: 0 0 6px; color: #52635a; font-size: 11px; font-weight: 700; }
+    .method-url { display: grid; grid-template-columns: 102px minmax(0, 1fr); gap: 7px; }
+    .protocol-settings { padding: 14px 15px 0; }
+    .protocol-settings p { margin: 7px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .control { width: 100%; min-width: 0; height: 38px; padding: 0 11px; border: 1px solid #d5e0d8; border-radius: 7px; outline: none; color: var(--text); background: #fff; font-size: 12px; transition: border-color .16s ease, box-shadow .16s ease; }
+    textarea.control { height: 104px; padding: 10px 11px; resize: vertical; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .control::placeholder { color: #9ba8a0; }
+    .control:focus { border-color: #60a88c; box-shadow: 0 0 0 3px #19775f16; }
+    select.control { cursor: pointer; }
+    .headers { display: grid; gap: 6px; }
+    .header-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) 28px; gap: 6px; }
+    .header-row .control { height: 34px; font-size: 11px; }
+    .remove-header { border: 0; border-radius: 6px; color: #87958c; background: transparent; font-size: 16px; }
+    .remove-header:hover { color: var(--danger); background: #fff0ef; }
+    .add-header { justify-self: start; min-height: 30px; padding: 0 9px; border: 1px solid #d4e4da; border-radius: 6px; color: var(--blue); background: #f5faf6; font-size: 11px; font-weight: 650; }
+    .add-header:hover { border-color: #b9d8c6; background: #edf7f0; }
+    .body-field[hidden] { display: none; }
+    .builder-foot { padding: 0 15px 15px; }
+    .preview { min-width: 0; display: flex; flex-direction: column; }
+    .preview-head { min-height: 51px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 15px; background: #fcfdfc; }
+    .protocol-picker { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; }
+    .protocol-picker label { color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+    .protocol-picker select { width: 150px; height: 30px; padding: 0 7px; font-size: 10px; }
+    .preview-tabs { align-self: stretch; display: flex; align-items: stretch; gap: 16px; overflow-x: auto; }
+    .tab { position: relative; border: 0; padding: 0 2px; color: var(--muted); background: transparent; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .tab.active { color: var(--accent); }
+    .tab.active::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: var(--accent); content: ""; }
+    .preview-tools { display: flex; align-items: center; gap: 9px; }
+    .file-indicator { display: flex; align-items: center; gap: 6px; color: #66776d; font: 10px ui-monospace, Consolas, monospace; }
+    .file-icon { display: grid; place-items: center; width: 18px; height: 20px; border: 1px solid #a9c5b5; border-radius: 4px; color: var(--accent); background: #eef6f0; font-size: 8px; font-weight: 800; }
+    .copy-button { min-height: 29px; padding: 0 9px; font-size: 10px; }
+    .code-area { flex: 1; min-height: 0; display: grid; grid-template-columns: 43px minmax(0, 1fr); overflow: auto; background: #f8faf8; }
+    .line-numbers, .code { margin: 0; padding-top: 17px; padding-bottom: 22px; font: 11px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .line-numbers { padding-right: 11px; padding-left: 9px; border-right: 1px solid #e4ebe5; color: #9aa79e; text-align: right; user-select: none; }
+    .code { min-width: max-content; padding-right: 22px; padding-left: 15px; color: #31483d; white-space: pre; tab-size: 4; }
+    .preview-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 11px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; background: #fcfdfc; }
+    .preview-footer strong { color: var(--text); font-weight: 650; }
+    .status { display: flex; align-items: center; gap: 6px; }
+    .status i { width: 7px; height: 7px; border-radius: 50%; background: #39a47c; box-shadow: 0 0 0 3px #39a47c1c; }
+    .error-banner { display: none; margin: 12px 0 0; padding: 11px 12px; border: 1px solid #f0c9c4; border-radius: 7px; color: #963d3a; background: #fff4f2; font-size: 11px; line-height: 1.55; }
+    .error-banner.visible { display: block; }
+    .footer-note { margin: 14px 2px 0; color: #718177; font-size: 11px; line-height: 1.7; }
+    .toast { position: fixed; right: 22px; bottom: 20px; z-index: 3; padding: 12px 16px; border: 1px solid #c9e2d2; border-radius: 8px; color: #234537; background: #f2faf4; box-shadow: 0 8px 26px #24372d20; font-size: 12px; opacity: 0; pointer-events: none; transform: translateY(7px); transition: .18s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    button:focus-visible, .control:focus-visible { outline: 3px solid #19775f35; outline-offset: 2px; }
+    @media (max-width: 850px) {
+      .shell { padding: 20px; }
+      .workspace { grid-template-columns: 1fr; }
+      .builder { border-right: 0; border-bottom: 1px solid var(--line); }
+      .code-area { min-height: 440px; }
+      .preview { min-height: 520px; }
+    }
+    @media (max-width: 580px) {
+      .shell { padding: 16px 11px 28px; }
+      .hero { align-items: stretch; flex-direction: column; margin-top: 32px; }
+      .hero-actions .button { flex: 1; }
+      .local-note { display: none; }
+      .preview-head { align-items: stretch; flex-direction: column; gap: 0; padding-top: 6px; }
+      .preview-tabs { min-height: 39px; }
+      .protocol-picker { justify-content: space-between; padding: 5px 0; }
+      .protocol-picker select { width: min(230px, 70%); }
+      .preview-tools { justify-content: space-between; padding-bottom: 8px; }
+      .preview-footer { align-items: flex-start; flex-direction: column; gap: 5px; }
+      .method-url { grid-template-columns: 88px minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">R</div>
+        <div><div class="brand-title">Request Forge</div><div class="brand-subtitle">VuGen script builder</div></div>
+      </div>
+      <div class="local-note"><i aria-hidden="true"></i> Runs in your browser · credentials stay local</div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">API to performance script</div>
+        <h1>Build a VuGen script.<br>See every line before export.</h1>
+        <p>Configure API requests, headers, and payloads. Preview the generated C script, then download a ready-to-open ZIP package.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="button" id="addRequestTop" type="button">＋ Add request</button>
+        <button class="button primary" id="downloadZipTop" type="button">↓ Download ZIP</button>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="VuGen script workspace">
+      <div class="builder">
+        <div class="pane-head"><strong>REQUESTS</strong><span id="requestCount">1 request</span></div>
+        <div class="protocol-settings" id="protocolSettings" hidden>
+          <p>Web Services output uses VuGen's <code>web_rest</code> call with REST-style URL, method, body, and header arguments.</p>
+        </div>
+        <div class="requests" id="requests"></div>
+        <div class="builder-foot">
+          <button class="button subtle" id="addRequestBottom" type="button">＋ Add another request</button>
+          <div class="error-banner" id="errorBanner" role="alert"></div>
+        </div>
+      </div>
+      <div class="preview">
+        <div class="preview-head">
+          <div class="protocol-picker">
+            <label for="protocolSelect">Output protocol</label>
+            <select class="control" id="protocolSelect">
+              <option value="http">Web HTTP/HTML</option>
+              <option value="webservices">Web Services</option>
+            </select>
+          </div>
+          <div class="preview-tabs" role="tablist" aria-label="Generated files">
+            <button class="tab" id="initTab" type="button" role="tab" aria-selected="false">vuser_init.c</button>
+            <button class="tab active" id="actionTab" type="button" role="tab" aria-selected="true">Action.c</button>
+            <button class="tab" id="endTab" type="button" role="tab" aria-selected="false">vuser_end.c</button>
+            <button class="tab" id="readmeTab" type="button" role="tab" aria-selected="false">README.txt</button>
+          </div>
+          <div class="preview-tools">
+            <span class="file-indicator"><i class="file-icon" id="fileIcon">C</i><span id="fileName">Action.c</span></span>
+            <button class="button copy-button" id="copyButton" type="button">Copy</button>
+          </div>
+        </div>
+        <div class="code-area" aria-label="Generated file preview">
+          <pre class="line-numbers" id="lineNumbers" aria-hidden="true"></pre>
+          <pre class="code" id="previewCode" role="tabpanel" tabindex="0"></pre>
+        </div>
+        <div class="preview-footer">
+          <span class="status"><i aria-hidden="true"></i><strong id="previewStatus">Ready to export</strong></span>
+          <span id="fileStats">1 request · UTF-8</span>
+        </div>
+      </div>
+    </section>
+    <p class="footer-note" id="footerNote">The generated script uses the LoadRunner Web HTTP/HTML protocol and <code>web_custom_request</code>. Import it into VuGen and validate it against your LoadRunner version and API before running a load test. This tool does not send requests or upload your configuration.</p>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const methods = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
+      let protocol = "http";
+      let requests = [{
+        name: "Get users",
+        method: "GET",
+        url: "https://api.example.com/v1/users",
+        headers: [{ key: "Accept", value: "application/json" }],
+        body: ""
+      }];
+      let activeFile = "action";
+      let toastTimer;
+
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const requestsElement = $("#requests");
+      const errorBanner = $("#errorBanner");
+      const previewCode = $("#previewCode");
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+      }
+
+      function renderRequests() {
+        requestsElement.replaceChildren();
+        $("#protocolSettings").hidden = protocol !== "webservices";
+        requests.forEach((request, index) => {
+          const card = document.createElement("article");
+          card.className = "request-card";
+          card.dataset.index = String(index);
+          const heading = document.createElement("div");
+          heading.className = "request-head";
+          const number = document.createElement("span");
+          number.className = "request-number";
+          number.textContent = String(index + 1).padStart(2, "0");
+          const label = document.createElement("span");
+          label.className = "request-label";
+          label.textContent = request.name || "Untitled request";
+          const remove = document.createElement("button");
+          remove.className = "icon-button";
+          remove.type = "button";
+          remove.dataset.action = "remove-request";
+          remove.setAttribute("aria-label", `Remove request ${index + 1}`);
+          remove.textContent = "×";
+          remove.disabled = requests.length === 1;
+          heading.append(number, label, remove);
+
+          const fields = document.createElement("div");
+          fields.className = "request-fields";
+          fields.innerHTML = `
+            <div class="field"><label for="request-name-${index}">Request name</label>
+              <input class="control" id="request-name-${index}" data-field="name" value="${escapeHtml(request.name)}" placeholder="e.g. Get customer profile" maxlength="80"></div>
+            <div class="field"><label for="request-url-${index}">Endpoint URL</label>
+              <div class="method-url">
+                <select class="control" data-field="method" aria-label="HTTP method">${methods.map(method => `<option${method === request.method ? " selected" : ""}>${method}</option>`).join("")}</select>
+                <input class="control" id="request-url-${index}" data-field="url" type="url" value="${escapeHtml(request.url)}" placeholder="https://api.example.com/v1/resource" spellcheck="false"></div></div>
+            <div class="field"><span class="section-label">Headers</span><div class="headers"></div>
+              <button class="add-header" type="button" data-action="add-header">＋ Add header</button></div>
+            <div class="field body-field"${["GET", "HEAD"].includes(request.method) ? " hidden" : ""}><label for="request-body-${index}">Request body <span style="font-weight:400;color:#78877d">(optional)</span></label>
+              <textarea class="control" id="request-body-${index}" data-field="body" placeholder='{"example": true}' spellcheck="false">${escapeHtml(request.body)}</textarea></div>`;
+
+          const headersElement = $(".headers", fields);
+          request.headers.forEach((header, headerIndex) => {
+            const row = document.createElement("div");
+            row.className = "header-row";
+            row.innerHTML = `<input class="control" data-header-field="key" data-header-index="${headerIndex}" value="${escapeHtml(header.key)}" aria-label="Header name" placeholder="Header name"><input class="control" data-header-field="value" data-header-index="${headerIndex}" value="${escapeHtml(header.value)}" aria-label="Header value" placeholder="Header value"><button class="remove-header" type="button" data-action="remove-header" data-header-index="${headerIndex}" aria-label="Remove header">×</button>`;
+            headersElement.append(row);
+          });
+          card.append(heading, fields);
+          requestsElement.append(card);
+        });
+        $("#protocolSelect").value = protocol;
+        $("#requestCount").textContent = `${requests.length} ${requests.length === 1 ? "request" : "requests"}`;
+        updatePreview();
+      }
+
+      function cString(value) {
+        return `"${String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r/g, "\\r").replace(/\n/g, "\\n").replace(/\t/g, "\\t").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, char => `\\${char.charCodeAt(0).toString(8).padStart(3, "0")}`)}"`;
+      }
+
+      function transactionName(request, index) {
+        const cleaned = request.name.trim().replace(/[\r\n]/g, " ").slice(0, 80);
+        return cleaned || `API request ${index + 1}`;
+      }
+
+      function buildInit() {
+        return [
+          `/* Generated by Request Forge — VuGen ${protocol === "http" ? "Web HTTP/HTML" : "Web Services REST"} source */`,
+          "vuser_init()",
+          "{",
+          '    lr_output_message("API script initialized");',
+          "    return 0;",
+          "}",
+          ""
+        ].join("\n");
+      }
+
+      function buildAction() {
+        const lines = [
+          `/* Generated by Request Forge — VuGen ${protocol === "http" ? "Web HTTP/HTML" : "Web Services REST"} source */`,
+          "Action()",
+          "{"
+        ];
+        requests.forEach((request, index) => {
+          const name = transactionName(request, index);
+          lines.push(`    /* ${name.replace(/\*\//g, "* /")} */`);
+          lines.push(`    lr_start_transaction(${cString(name)});`);
+          if (protocol === "webservices") {
+            const headers = request.headers.filter(header => header.key.trim());
+            lines.push(`    web_rest(${cString(name)},`);
+            lines.push(`        ${cString(`URL=${request.url.trim()}`)},`);
+            lines.push(`        ${cString(`Method=${request.method}`)},`);
+            if (request.body !== "") lines.push('        "EncType=raw",');
+            lines.push(`        ${cString(`Snapshot=t${index + 1}.inf`)},`);
+            if (request.body !== "") lines.push(`        ${cString(`Body=${request.body}`)},`);
+            if (headers.length) {
+              lines.push("        HEADERS,");
+              headers.forEach(header => {
+                lines.push(`        ${cString(`Name=${header.key.trim()}`)}, ${cString(`Value=${header.value}`)}, ENDHEADER,`);
+              });
+            }
+            lines.push("        LAST);");
+          } else {
+            request.headers.forEach(header => {
+              if (header.key.trim()) {
+                lines.push(`    web_add_header(${cString(header.key.trim())}, ${cString(header.value)});`);
+              }
+            });
+            if (request.method === "GET" && request.body === "") {
+              lines.push(`    web_url(${cString(name)},`);
+              lines.push(`        ${cString(`URL=${request.url.trim()}`)},`);
+              lines.push('        "Resource=0",');
+              lines.push('        "Mode=HTTP",');
+              lines.push("        LAST);");
+            } else {
+              const args = [
+                `        ${cString(`URL=${request.url.trim()}`)}`,
+                `        ${cString(`Method=${request.method}`)}`
+              ];
+              if (request.body !== "") args.push(`        ${cString(`Body=${request.body}`)}`);
+              lines.push(`    web_custom_request(${cString(name)},`);
+              lines.push(args.join(",\n") + ",");
+              lines.push("        LAST);");
+            }
+            request.headers.forEach(header => {
+              if (header.key.trim()) lines.push(`    web_remove_header(${cString(header.key.trim())});`);
+            });
+          }
+          lines.push(`    lr_end_transaction(${cString(name)}, LR_AUTO);`);
+          if (index < requests.length - 1) lines.push("");
+        });
+        lines.push("    return 0;", "}", "");
+        return lines.join("\n");
+      }
+
+      function buildEnd() {
+        return [
+          `/* Generated by Request Forge — VuGen ${protocol === "http" ? "Web HTTP/HTML" : "Web Services REST"} source */`,
+          "vuser_end()",
+          "{",
+          '    lr_output_message("API script finished");',
+          "    return 0;",
+          "}",
+          ""
+        ].join("\n");
+      }
+
+      function buildReadme() {
+        const protocolNotes = protocol === "http"
+          ? [
+            "Create a Web HTTP/HTML script in VuGen, then replace the matching source files with this package.",
+            "Bodyless GET requests use web_url; other requests use web_custom_request with the selected HTTP method, URL, headers, and body."
+          ]
+          : [
+            "Each API call is generated as web_rest with the selected URL and HTTP method. Request bodies use EncType=raw; custom headers are emitted inside the HEADERS block.",
+            "Create a VuGen script that supports web_rest, then replace the matching source files with this package. Verify the generated calls in your installed VuGen version."
+          ];
+        return [
+          `Request Forge — VuGen ${protocol === "http" ? "Web HTTP/HTML" : "Web Services REST"} source`,
+          "",
+          "Files",
+          "  vuser_init.c  Virtual-user initialization source",
+          "  Action.c      API request transactions",
+          "  vuser_end.c   Virtual-user cleanup source",
+          "  README.txt    This file",
+          "",
+          "Import and use",
+          "1. Open the LoadRunner VuGen version used by your team.",
+          "2. Create a new script using the Web HTTP/HTML protocol.",
+          "3. In the generated script, replace the contents of vuser_init.c, Action.c, and vuser_end.c with the matching files from this package.",
+          "4. Configure runtime settings, parameterize test data and secrets as needed, and replay with a test account.",
+          "5. Correlate any dynamic values and validate the script before load testing.",
+          "",
+          ...protocolNotes,
+          "",
+          "This generator does not execute or verify API requests.",
+          "Validate C syntax and protocol behavior in your installed VuGen version before use.",
+          "Do not commit scripts containing credentials or other secrets."
+        ].join("\n") + "\n";
+      }
+
+      function updatePreview() {
+        const files = {
+          init: ["vuser_init.c", "C", buildInit()],
+          action: ["Action.c", "C", buildAction()],
+          end: ["vuser_end.c", "C", buildEnd()],
+          readme: ["README.txt", "TXT", buildReadme()]
+        };
+        const [fileName, icon, content] = files[activeFile];
+        previewCode.textContent = content;
+        $("#lineNumbers").textContent = Array.from({ length: content.split("\n").length }, (_, i) => i + 1).join("\n");
+        $("#fileName").textContent = fileName;
+        $("#fileIcon").textContent = icon;
+        for (const [file, tabId] of [["init", "initTab"], ["action", "actionTab"], ["end", "endTab"], ["readme", "readmeTab"]]) {
+          $(`#${tabId}`).classList.toggle("active", activeFile === file);
+          $(`#${tabId}`).setAttribute("aria-selected", String(activeFile === file));
+        }
+        $("#fileStats").textContent = activeFile === "action"
+          ? `${requests.length} ${requests.length === 1 ? "request" : "requests"} · UTF-8`
+          : activeFile === "readme" ? "Package instructions · UTF-8" : "VuGen source · UTF-8";
+        $("#previewStatus").textContent = `${content.split("\n").length - 1} lines generated`;
+        $("#footerNote").innerHTML = protocol === "http"
+          ? 'Web HTTP/HTML output uses <code>web_url</code> for bodyless GETs and <code>web_custom_request</code> for other requests. Validate it in your VuGen version before replay.'
+          : 'Web Services output uses VuGen <code>web_rest</code> with REST-style methods, bodies, and headers. Verify compatibility with your VuGen version before replay.';
+        previewCode.scrollTop = 0;
+        previewCode.scrollLeft = 0;
+      }
+
+      function validateRequests() {
+        const errors = [];
+        requests.forEach((request, index) => {
+          if (!request.url.trim()) {
+            errors.push(`Request ${index + 1}: enter an endpoint URL.`);
+          } else {
+            try {
+              const url = new URL(request.url.trim());
+              if (!["http:", "https:"].includes(url.protocol)) throw new Error();
+            } catch {
+              errors.push(`Request ${index + 1}: enter a valid HTTP or HTTPS URL.`);
+            }
+          }
+          if (/[\r\n]/.test(request.url)) errors.push(`Request ${index + 1}: the endpoint URL cannot contain line breaks.`);
+          request.headers.forEach((header, headerIndex) => {
+            if (header.key && /[\r\n:]/.test(header.key)) errors.push(`Request ${index + 1}, header ${headerIndex + 1}: header names cannot contain colons or line breaks.`);
+            if (/[\r\n]/.test(header.value)) errors.push(`Request ${index + 1}, header ${headerIndex + 1}: header values cannot contain line breaks.`);
+          });
+        });
+        return errors;
+      }
+
+      function setError(message) {
+        errorBanner.textContent = message;
+        errorBanner.classList.toggle("visible", Boolean(message));
+      }
+
+      function updateAfterEdit(card, field, value) {
+        const index = Number(card.dataset.index);
+        requests[index][field] = value;
+        if (field === "name") $(".request-label", card).textContent = value || "Untitled request";
+        if (field === "method") $(".body-field", card).hidden = ["GET", "HEAD"].includes(value);
+        setError("");
+        updatePreview();
+      }
+
+      function addRequest() {
+        requests.push({ name: `Request ${requests.length + 1}`, method: "GET", url: "", headers: [], body: "" });
+        renderRequests();
+        const cards = requestsElement.querySelectorAll(".request-card");
+        cards[cards.length - 1].scrollIntoView({ behavior: "smooth", block: "nearest" });
+        $('[data-field="url"]', cards[cards.length - 1]).focus();
+      }
+
+      requestsElement.addEventListener("input", event => {
+        const target = event.target;
+        const card = target.closest(".request-card");
+        if (!card) return;
+        if (target.dataset.field) updateAfterEdit(card, target.dataset.field, target.value);
+        if (target.dataset.headerField) {
+          const request = requests[Number(card.dataset.index)];
+          const header = request.headers[Number(target.dataset.headerIndex)];
+          header[target.dataset.headerField] = target.value;
+          setError("");
+          updatePreview();
+        }
+      });
+      requestsElement.addEventListener("change", event => {
+        const target = event.target;
+        const card = target.closest(".request-card");
+        if (card && target.dataset.field) updateAfterEdit(card, target.dataset.field, target.value);
+      });
+      requestsElement.addEventListener("click", event => {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+        const card = button.closest(".request-card");
+        const index = Number(card.dataset.index);
+        if (button.dataset.action === "remove-request" && requests.length > 1) {
+          requests.splice(index, 1);
+          renderRequests();
+        } else if (button.dataset.action === "add-header") {
+          requests[index].headers.push({ key: "", value: "" });
+          renderRequests();
+          const rows = requestsElement.querySelectorAll(".request-card")[index].querySelectorAll(".header-row");
+          $('[data-header-field="key"]', rows[rows.length - 1]).focus();
+        } else if (button.dataset.action === "remove-header") {
+          requests[index].headers.splice(Number(button.dataset.headerIndex), 1);
+          renderRequests();
+        }
+      });
+
+      function crc32(bytes) {
+        let crc = 0xffffffff;
+        for (const byte of bytes) {
+          crc ^= byte;
+          for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function makeZip(files) {
+        const encoder = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+        const dosTime = 0;
+        const dosDate = ((2026 - 1980) << 9) | (1 << 5) | 1;
+
+        for (const file of files) {
+          const name = encoder.encode(file.name);
+          const data = encoder.encode(file.content);
+          const crc = crc32(data);
+          const local = new Uint8Array(30 + name.length);
+          const localView = new DataView(local.buffer);
+          localView.setUint32(0, 0x04034b50, true);
+          localView.setUint16(4, 20, true);
+          localView.setUint16(6, 0x0800, true);
+          localView.setUint16(8, 0, true);
+          localView.setUint16(10, dosTime, true);
+          localView.setUint16(12, dosDate, true);
+          localView.setUint32(14, crc, true);
+          localView.setUint32(18, data.length, true);
+          localView.setUint32(22, data.length, true);
+          localView.setUint16(26, name.length, true);
+          localView.setUint16(28, 0, true);
+          local.set(name, 30);
+          localParts.push(local, data);
+
+          const central = new Uint8Array(46 + name.length);
+          const centralView = new DataView(central.buffer);
+          centralView.setUint32(0, 0x02014b50, true);
+          centralView.setUint16(4, 20, true);
+          centralView.setUint16(6, 20, true);
+          centralView.setUint16(8, 0x0800, true);
+          centralView.setUint16(10, 0, true);
+          centralView.setUint16(12, dosTime, true);
+          centralView.setUint16(14, dosDate, true);
+          centralView.setUint32(16, crc, true);
+          centralView.setUint32(20, data.length, true);
+          centralView.setUint32(24, data.length, true);
+          centralView.setUint16(28, name.length, true);
+          centralView.setUint16(30, 0, true);
+          centralView.setUint16(32, 0, true);
+          centralView.setUint16(34, 0, true);
+          centralView.setUint16(36, 0, true);
+          centralView.setUint32(38, 0, true);
+          centralView.setUint32(42, offset, true);
+          central.set(name, 46);
+          centralParts.push(central);
+          offset += local.length + data.length;
+        }
+
+        const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+        const end = new Uint8Array(22);
+        const endView = new DataView(end.buffer);
+        endView.setUint32(0, 0x06054b50, true);
+        endView.setUint16(4, 0, true);
+        endView.setUint16(6, 0, true);
+        endView.setUint16(8, files.length, true);
+        endView.setUint16(10, files.length, true);
+        endView.setUint32(12, centralSize, true);
+        endView.setUint32(16, offset, true);
+        endView.setUint16(20, 0, true);
+        return new Blob([...localParts, ...centralParts, end], { type: "application/zip" });
+      }
+
+      function downloadZip() {
+        const errors = validateRequests();
+        if (errors.length) {
+          setError(errors.join(" "));
+          errorBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          return;
+        }
+        setError("");
+        const zip = makeZip([
+          { name: "vuser_init.c", content: buildInit() },
+          { name: "Action.c", content: buildAction() },
+          { name: "vuser_end.c", content: buildEnd() },
+          { name: "README.txt", content: buildReadme() }
+        ]);
+        const link = document.createElement("a");
+        const objectUrl = URL.createObjectURL(zip);
+        link.href = objectUrl;
+        link.download = protocol === "http" ? "vugen-api-script.zip" : "vugen-web-services-script.zip";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+        showToast("ZIP package downloaded");
+      }
+
+      function showToast(message) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2300);
+      }
+
+      $("#addRequestTop").addEventListener("click", addRequest);
+      $("#addRequestBottom").addEventListener("click", addRequest);
+      $("#downloadZipTop").addEventListener("click", downloadZip);
+      $("#protocolSelect").addEventListener("change", event => {
+        protocol = event.target.value;
+        setError("");
+        renderRequests();
+      });
+      $("#initTab").addEventListener("click", () => { activeFile = "init"; updatePreview(); });
+      $("#actionTab").addEventListener("click", () => { activeFile = "action"; updatePreview(); });
+      $("#endTab").addEventListener("click", () => { activeFile = "end"; updatePreview(); });
+      $("#readmeTab").addEventListener("click", () => { activeFile = "readme"; updatePreview(); });
+      $("#copyButton").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(previewCode.textContent);
+          showToast(`${$("#fileName").textContent} copied`);
+        } catch (error) {
+          setError(`Could not copy to clipboard: ${error.message}`);
+        }
+      });
+      renderRequests();
+    })();
+  </script>
+</body>
+</html>
