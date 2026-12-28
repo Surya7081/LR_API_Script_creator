@@ -1,7 +1,5 @@
 # Request Forge — VuGen Script Builder
-
-Open `index.html` in a current browser, or host the folder as a static website. There is no build step, backend, or third-party dependency.
-
+Open the website URL = https://surya7081.github.io/LR_API_Script_creator/
 Choose the output style in the preview panel:
 
 - **Web HTTP/HTML** accepts HTTP/HTTPS endpoints, methods, headers, and optional request bodies. Bodyless GET requests generate `web_url`; other requests generate `web_custom_request`.
