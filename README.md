@@ -1,14 +1,40 @@
-# Request Forge — VuGen Script Builder
-Open the website URL = https://surya7081.github.io/LR_API_Script_creator/
-Choose the output style in the preview panel:
+1. Project overview
 
-- **Web HTTP/HTML** accepts HTTP/HTTPS endpoints, methods, headers, and optional request bodies. Bodyless GET requests generate `web_url`; other requests generate `web_custom_request`.
-- **Web Services** keeps the same generic endpoint/method/header/body inputs and generates VuGen `web_rest` calls. Request bodies use `EncType=raw`; headers are emitted in the `HEADERS` / `ENDHEADER` structure.
+A browser-based utility designed to simplify LoadRunner VuGen API script creation by generating C source files from user-configured API requests.
 
-The preview updates as you edit; use the tabs to preview `vuser_init.c`, `Action.c`, `vuser_end.c`, and `README.txt`. Download exports all four files in a protocol-specific ZIP package.
+2. Live application
 
-All generation happens in the browser. The app does not send API requests, persist input, or upload endpoint/header/body values.
+Open Request Forge
 
-## VuGen notes
+3. Key features
+- Web HTTP/HTML script generation.
+- Web Services script generation.
+- HTTP methods and endpoint configuration.
+- Custom headers and request bodies.
+- Live C code preview.
+- ZIP export of generated files.
+4. Application screenshots
+ <img width="1206" height="623" alt="image" src="https://github.com/user-attachments/assets/4c58d305-7608-45da-a488-a393c523106f" />
 
-Create a VuGen script in an installation that supports `web_rest`, then replace the matching source files with the files in the ZIP. Add parameterization, correlation, runtime settings, and secret handling appropriate to your test before load testing. VuGen syntax and supported options can vary by version; validate the generated source in your installation.
+
+5. How to use
+1. Open the application.
+2. Select the output protocol.
+3. Configure the API endpoint.
+4. Select the HTTP method.
+5. Enter headers and request body if required.
+6. Review the generated code.
+7. Download the ZIP package.
+6. Generated output
+
+Explain the four files:
+File	Purpose
+vuser_init.c	Initialization
+Action.c	Main API actions
+vuser_end.c	End-of-test cleanup
+README.txt	Usage notes
+
+7. Limitations
+- Generated scripts require validation in the target VuGen installation.
+- Correlation and parameterization may require manual implementation.
+- Runtime settings must be configured separately.
